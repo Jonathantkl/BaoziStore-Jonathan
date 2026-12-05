@@ -1,83 +1,175 @@
-# BaoziStore-Jonathan
+# Baozi Store API
 
-Esta API REST foi desenvolvida para informatizar o controle básico de operações de uma loja, permitindo o gerenciamento simplificado de Clientes, Produtos e Pedidos.  
-Observação: Este projeto foi desenvolvido como atividade acadêmica prática para a disciplina de Desenvolvimento Web Back-End
+API REST para gerenciamento de clientes, produtos e pedidos de uma loja de pão chinês.
 
-Baozi Store API 
+Projeto acadêmico desenvolvido para a disciplina de Desenvolvimento Web Back-End do Centro Universitário Internacional UNINTER.
 
-Tecnologias
+## Tecnologias
 
-- Java 21
-- Spring Boot 3
+- Java 17
+- Spring Boot 4.2.0
+- Spring Web MVC
 - Spring Data JPA
 - H2 Database
 - Maven
 - Postman
- 
-Entidades
 
-A aplicação possui três entidades principais:
+## Estrutura
 
-Cliente
-- Nome
-- Data de cadastro (clienteDesde)
-Produto
-- Nome
-- Preço
-- Disponibilidade em estoque
-Pedido
-- Identificação do cliente (clienteId)
-- Identificação do produto (produtoId)
-- Quantidade
+```text
+baozi-store/
+├── docs/
+├── postman/
+│   └── Baozi-Store.postman_collection.json
+├── src/
+│   └── main/
+│       ├── java/br/com/baozistore/
+│       │   ├── controller/
+│       │   ├── dto/
+│       │   ├── exception/
+│       │   ├── model/
+│       │   ├── repository/
+│       │   └── service/
+│       └── resources/
+│           └── application.properties
+├── .gitignore
+├── executar-windows.bat
+└── pom.xml
+```
 
-Relacionamentos
-Um pedido está associado a um cliente e a um produto, utilizando relacionamentos @ManyToOne.
+## Executar a aplicação
 
-Endpoints
-Todos os endpoints utilizam o prefixo /api.
+Requisitos: JDK 17 ou superior e Maven.
 
-Clientes
+Na raiz do projeto, execute:
 
-- POST /clientes - Cria um novo cliente
-- GET /clientes - Lista todos os clientes
-- GET /clientes/{id} - Busca um cliente específico por ID
-- DELETE /clientes/{id} - Exclui um cliente por ID
+```bash
+mvn spring-boot:run
+```
 
-Produtos
-- POST /produtos - Cria um novo produto
-- GET /produtos - Lista todos os produtos
-- GET /produtos/{id} - Busca um produto específico por ID
-- DELETE /produtos/{id} - Exclui um produto por ID
+No Windows, também é possível utilizar:
 
-Pedidos
-- POST /pedidos - Registra um novo pedido (recebe clienteId, produtoId e quantidade)
-- GET /pedidos - Lista todos os pedidos
-- GET /pedidos/{id} - Busca um pedido específico por ID
-- DELETE /pedidos/{id} - Exclui um pedido por ID
- 
-Testes com Postman
+```bat
+executar-windows.bat
+```
 
-A coleção Postman está disponível no diretório postman/.
-Arquivo: Baozi-Store-API.postman_collection.json
+A API ficará disponível em:
 
-A coleção contempla:
-- Cadastro, consulta e atualização de clientes.
-- Cadastro, consulta e atualização de produtos.
-- Cadastro, consulta e atualização de pedidos.
-- Exclusão das três entidades.
-- Testes automatizados de respostas HTTP.
-- Armazenamento automático dos IDs retornados pela API.
+```text
+http://localhost:8080
+```
 
+## Banco de dados
 
-Execução dos testes
-- Inicie a aplicação Spring Boot.
-- Importe a coleção no Postman.
-- Execute as requisições de cadastro de cliente e produto.
-- Execute o cadastro do pedido.
-- Utilize as requisições GET e PUT para consultar e atualizar os registros.
-- Execute as exclusões ao finalizar os testes.
-A coleção utiliza variáveis para armazenar os IDs gerados durante os cadastros, permitindo reutilizá-los nas demais requisições.
+A aplicação utiliza H2 em modo arquivo. O banco é criado automaticamente em `./data/baozistore`, mantendo os dados entre reinicializações.
 
-Banco de Dados
+Console H2:
 
-- A aplicação utiliza o H2 Database, um banco de dados relacional em memória dentro do proprio java, adequado para desenvolvimento e testes.
+```text
+http://localhost:8080/h2-console
+```
+
+Configuração de conexão:
+
+| Campo | Valor |
+|---|---|
+| JDBC URL | `jdbc:h2:file:./data/baozistore` |
+| User Name | `sa` |
+| Password | vazio |
+
+## Endpoints
+
+Todas as rotas utilizam o prefixo `/api`.
+
+### Clientes
+
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/api/clientes` | Cadastrar cliente |
+| GET | `/api/clientes` | Listar clientes |
+| GET | `/api/clientes/{id}` | Buscar cliente por ID |
+| PUT | `/api/clientes/{id}` | Atualizar cliente |
+| DELETE | `/api/clientes/{id}` | Excluir cliente |
+
+### Produtos
+
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/api/produtos` | Cadastrar produto |
+| GET | `/api/produtos` | Listar produtos |
+| GET | `/api/produtos/{id}` | Buscar produto por ID |
+| PUT | `/api/produtos/{id}` | Atualizar produto |
+| DELETE | `/api/produtos/{id}` | Excluir produto |
+
+### Pedidos
+
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/api/pedidos` | Cadastrar pedido |
+| GET | `/api/pedidos` | Listar pedidos |
+| GET | `/api/pedidos/{id}` | Buscar pedido por ID |
+| PUT | `/api/pedidos/{id}` | Atualizar pedido |
+| DELETE | `/api/pedidos/{id}` | Excluir pedido |
+
+## Exemplos de requisição
+
+### Cliente
+
+`POST /api/clientes`
+
+```json
+{
+  "nome": "JONATHAN5186601",
+  "clienteDesde": "2026-11-30"
+}
+```
+
+### Produto
+
+`POST /api/produtos`
+
+```json
+{
+  "nome": "MEL",
+  "preco": 8.5,
+  "estoque": true
+}
+```
+
+### Pedido
+
+`POST /api/pedidos`
+
+```json
+{
+  "clienteId": 1,
+  "produtoId": 1,
+  "quantidade": 3
+}
+```
+
+O pedido referencia um cliente e um produto cadastrados.
+
+## Testes com Postman
+
+Importe `postman/Baozi-Store.postman_collection.json` no Postman.
+
+A coleção contém operações de cadastro, consulta, atualização e exclusão para as três entidades. Os IDs retornados pelos cadastros são armazenados nas variáveis da coleção e reutilizados nas demais requisições.
+
+Execute os cadastros de cliente e produto antes de cadastrar um pedido. Para excluir os registros, utilize a seguinte ordem:
+
+1. Pedido
+2. Produto
+3. Cliente
+
+## Entidades e relacionamentos
+
+- **Cliente:** nome e data de cadastro.
+- **Produto:** nome, preço e disponibilidade em estoque.
+- **Pedido:** quantidade e referências para Cliente e Produto.
+
+Cada pedido está associado a um cliente e a um produto por meio de relacionamentos JPA `@ManyToOne`.
+
+## Documentação
+
+Os diagramas e o documento do projeto estão disponíveis no diretório `docs/`.
